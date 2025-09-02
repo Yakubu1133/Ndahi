@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title> Registration Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --primary:#0d6efd;
+    --primary-dark:#0b5ed7;
+    --bg:#f4f6f9;
+    --card:#ffffff;
+    --muted:#6c757d;
+    --success:#198754;
+    --warning:#fd7e14;
+    --danger:#dc3545;
+    --border:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:#111827}
+  .wrap{max-width:980px; margin:24px auto; padding:16px}
+  .brand{display:flex; gap:10px; align-items:center; margin-bottom:12px}
+  .brand .logo{width:40px;height:40px;border-radius:10px;background:var(--primary)}
+  .brand h1{font-size:1.25rem;margin:0}
+  .nav{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px}
+  .btn{
+    appearance:none; border:1px solid var(--primary); background:var(--primary);
+    color:#fff; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:600
+  }
+  .btn.ghost{background:#fff; color:var(--primary)}
+  .btn.secondary{background:#6c757d; border-color:#6c757d}
+  .btn.warn{background:var(--danger); border-color:var(--danger)}
+  .btn.success{background:var(--success); border-color:var(--success)}
+  .btn:disabled{opacity:.6; cursor:not-allowed}
+  .grid{display:grid; gap:16px}
+  .grid-2{grid-template-columns:repeat(2, minmax(0,1fr))}
+  @media (max-width:860px){ .grid-2{grid-template-columns:1fr} }
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:18px; box-shadow:0 2px 8px rgba(0,0,0,.04)
+  }
+  h2{margin:0 0 12px}
+  h3{margin:0 0 10px}
+  label{display:block; font-size:.9rem; color:#374151; margin:8px 0 6px}
+  input, select, textarea{
+    width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; background:#fff;
+    font-size:14px
+  }
+  textarea{min-height:90px; resize:vertical}
+  .muted{color:var(--muted)}
+  .pill{display:inline-block; padding:4px 10px; border-radius:999px; font-size:.8rem; font-weight:700}
+  .pill.pending{background:#fff3cd; color:#8a6d3b; border:1px solid #ffe69c}
+  .pill.approved{background:#d1e7dd; color:#0f5132; border:1px solid #badbcc}
+  .list{display:grid; gap:12px}
+  table{width:100%; border-collapse:collapse; margin-top:8px; font-size:14px}
+  th, td{border:1px solid #e5e7eb; padding:8px; text-align:left}
+  th{background:#f8fafc}
+  .row-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+  .center{display:flex; align-items:center; justify-content:center}
+  .hidden{display:none !important}
+
+  /* Print styles */
+  @media print{
+    body{background:#fff}
+    .no-print{display:none !important}
+    .print-page{padding:0; border:none; box-shadow:none}
+    .print-header{border-bottom:2px solid #000; margin-bottom:8px; padding-bottom:8px}
+    .print-meta{font-size:12px; color:#000}
+    table th, table td{border:1px solid #000}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo"></div>
+    <h1>Student 7Registration Portal</h1>
+  </div>
+
+  <div class="nav no-print">
+    <button class="btn" onclick="showSection('registerSection')">Register</button>
+    <button class="btn ghost" onclick="showSection('loginSection')">Student Login</button>
+    <button class="btn ghost" onclick="showSection('adminLoginSection')">Admin Login</button>
+  </div>
+
+  <!-- Register -->
+  <section id="registerSection" class="card">
+    <h2>Student Registration</h2>
+    <form id="registerForm" class="grid grid-2">
+      <div>
+        <label>Full Name</label>
+        <input id="reg_fullname" required />
+      </div>
+      <div>
+        <label>Email</label>
+        <input id="reg_email" type="email" required />
+      </div>
+      <div>
+        <label>Phone</label>
+        <input id="reg_phone" required />
+      </div>
+      <div>
+        <label>Date of Birth</label>
+        <input id="reg_dob" type="date" required />
+      </div>
+      <div>
+        <label>Local Government (LGA)</label>
+        <input id="reg_lga" required />
+      </div>
+      <div>
+        <label>State</label>
+        <input id="reg_state" required />
+      </div>
+      <div class="grid-2" style="grid-column:1/-1">
+        <div>
+          <label>Home Address</label>
+          <input id="reg_address" required />
+        </div>
+        <div>
+          <label>Parent/Guardian</label>
+          <input id="reg_parent" required />
+        </div>
+      </div>
+      <div>
+        <label>Department (select 1)</label>
+        <select id="reg_department" required></select>
+      </div>
+      <div>
+        <label>Password</label>
+        <input id="reg_password" type="password" required />
+      </div>
+      <div style="grid-column:1/-1; display:flex; gap:8px; flex-wrap:wrap">
+        <button class="btn" type="submit">Register</button>
+        <button class="btn ghost" type="button" onclick="showSection('loginSection')">Already have an account?</button>
+      </div>
+    </form>
+    <p class="muted">Note: Courses are auto-assigned from your department and stay <b>Pending</b> until admin approval.</p>
+  </section>
+
+  <!-- Student Login -->
+  <section id="loginSection" class="card hidden">
+    <h2>Student Login</h2>
+    <form id="loginForm" class="grid grid-2">
+      <div>
+        <label>Registration Number</label>
+        <input id="log_regno" placeholder="e.g., REG2025-001" required />
+      </div>
+      <div>
+        <label>Password</label>
+        <input id="log_pass" type="password" required />
+      </div>
+      <div style="grid-column:1/-1">
+        <button class="btn" type="submit">Login</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Student Dashboard -->
+  <section id="studentSection" class="hidden">
+    <div class="card">
+      <div class="row-actions no-print" style="justify-content:space-between">
+        <h2 style="margin:0">Student Dashboard</h2>
+        <div>
+          <button id="studentPrintBtn" class="btn secondary" onclick="printStudentSlip()" disabled>Print Registration Slip</button>
+          <button class="btn ghost" onclick="studentLogout()">Logout</button>
+        </div>
+      </div>
+
+      <div id="studentSummary" class="grid grid-2"></div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin-bottom:6px">Assigned Courses</h3>
+        <p id="courseStatusP" class="muted" style="margin-top:0"></p>
+        <div id="studentCourses"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin Login -->
+  <section id="adminLoginSection" class="card hidden">
+    <h2>Admin Login</h2>
+    <form id="adminLoginForm" class="grid grid-2">
+      <div>
+        <label>Admin ID</label>
+        <input id="admin_id" required />
+      </div>
+      <div>
+        <label>Password</label>
+        <input id="admin_pass" type="password" required />
+      </div>
+      <div style="grid-column:1/-1">
+        <button class="btn" type="submit">Login</button>
+      </div>
+      <p class="muted" style="grid-column:1/-1">Use <b>admin</b> / <b>12345</b></p>
+    </form>
+  </section>
+
+  <!-- Admin Dashboard -->
+  <section id="adminSection" class="hidden">
+    <div class="card">
+      <div class="row-actions no-print" style="justify-content:space-between">
+        <h2 style="margin:0">Admin Dashboard</h2>
+        <div>
+          <button class="btn secondary" onclick="printAdminList()">Print All Students</button>
+          <button class="btn ghost" onclick="adminLogout()">Logout</button>
+        </div>
+      </div>
+
+      <div id="adminList" class="list"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* =========================
+   DATA: Departments & Courses
+   ========================= */
+const DEPARTMENTS = {
+  "Computer Science": [
+    {code:"COS101", title:"Introduction to Computer Science"},
+    {code:"COS102", title:"Programming Fundamentals"},
+    {code:"MTH101", title:"General Mathematics I"},
+    {code:"PHY101", title:"Mechanics"},
+    {code:"COS103", title:"Digital Logic Design"},
+    {code:"CSE102", title:"Introduction to Algorithms"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Biology": [
+    {code:"BIO101", title:"General Biology I"},
+    {code:"BIO102", title:"Genetics"},
+    {code:"CHM101", title:"General Chemistry I"},
+    {code:"MTH101", title:"General Mathematics I"},
+    {code:"BIO103", title:"Botany"},
+    {code:"BIO104", title:"Zoology"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Mathematics": [
+    {code:"MTH101", title:"General Mathematics I"},
+    {code:"MTH102", title:"Calculus I"},
+    {code:"MTH103", title:"Linear Algebra I"},
+    {code:"PHY101", title:"Mechanics"},
+    {code:"STA101", title:"Statistics I"},
+    {code:"CHM101", title:"General Chemistry I"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Physics": [
+    {code:"PHY101", title:"Mechanics"},
+    {code:"PHY102", title:"Heat & Thermodynamics"},
+    {code:"PHY103", title:"Electricity & Magnetism"},
+    {code:"PHY104", title:"Modern Physics"},
+    {code:"MTH101", title:"General Mathematics I"},
+    {code:"MTH102", title:"Calculus I"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Chemistry": [
+    {code:"CHM101", title:"General Chemistry I"},
+    {code:"CHM102", title:"Organic Chemistry I"},
+    {code:"CHM103", title:"Inorganic Chemistry I"},
+    {code:"CHM104", title:"Physical Chemistry I"},
+    {code:"MTH101", title:"General Mathematics I"},
+    {code:"PHY101", title:"Mechanics"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Statistics": [
+    {code:"STA101", title:"Introduction to Statistics"},
+    {code:"STA102", title:"Probability I"},
+    {code:"STA103", title:"Regression Analysis I"},
+    {code:"STA104", title:"Sampling Techniques I"},
+    {code:"MTH101", title:"General Mathematics I"},
+    {code:"MTH102", title:"Calculus I"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"ECO101", title:"Principles of Economics I"}
+  ],
+  "Medicine": [
+    {code:"MED101", title:"Human Anatomy I"},
+    {code:"MED102", title:"Physiology I"},
+    {code:"MED103", title:"Medical Biochemistry"},
+    {code:"BIO101", title:"General Biology I"},
+    {code:"CHM101", title:"General Chemistry I"},
+    {code:"PHY101", title:"Mechanics"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Nursing": [
+    {code:"NUR101", title:"Fundamentals of Nursing I"},
+    {code:"NUR102", title:"Human Anatomy I"},
+    {code:"NUR103", title:"Physiology I"},
+    {code:"BIO101", title:"General Biology I"},
+    {code:"CHM101", title:"General Chemistry I"},
+    {code:"PHY101", title:"Mechanics"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Pharmacy": [
+    {code:"PHA101", title:"Pharmaceutical Chemistry I"},
+    {code:"PHA102", title:"Pharmaceutics I"},
+    {code:"BIO101", title:"General Biology I"},
+    {code:"CHM101", title:"General Chemistry I"},
+    {code:"CHM102", title:"Organic Chemistry I"},
+    {code:"PHY101", title:"Mechanics"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Law": [
+    {code:"LAW101", title:"Nigerian Legal System I"},
+    {code:"LAW102", title:"Constitutional Law I"},
+    {code:"LAW103", title:"Law of Contract I"},
+    {code:"LAW104", title:"Criminal Law I"},
+    {code:"POL101", title:"Introduction to Political Science"},
+    {code:"SOC101", title:"Introduction to Sociology"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Accounting": [
+    {code:"ACC101", title:"Principles of Accounting I"},
+    {code:"ACC102", title:"Cost Accounting I"},
+    {code:"ACC103", title:"Auditing I"},
+    {code:"ECO101", title:"Principles of Economics I"},
+    {code:"BUS101", title:"Principles of Management"},
+    {code:"MTH111", title:"Business Mathematics"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Business Admin": [
+    {code:"BUS101", title:"Principles of Management"},
+    {code:"BUS102", title:"Business Communication"},
+    {code:"MKT101", title:"Principles of Marketing"},
+    {code:"ACC101", title:"Principles of Accounting I"},
+    {code:"ECO101", title:"Principles of Economics I"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"},
+    {code:"BUS103", title:"Entrepreneurship"}
+  ],
+  "Economics": [
+    {code:"ECO101", title:"Principles of Economics I"},
+    {code:"ECO102", title:"Introduction to Microeconomics"},
+    {code:"ECO103", title:"Introduction to Macroeconomics"},
+    {code:"MTH111", title:"Business Mathematics"},
+    {code:"STA101", title:"Introduction to Statistics"},
+    {code:"ACC101", title:"Principles of Accounting I"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Mass Communication": [
+    {code:"MAC101", title:"Introduction to Mass Communication"},
+    {code:"MAC102", title:"News Writing & Reporting"},
+    {code:"ENG101", title:"Use of English"},
+    {code:"SOC101", title:"Introduction to Sociology"},
+    {code:"POL101", title:"Introduction to Political Science"},
+    {code:"HIS101", title:"Nigerian History I"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Political Science": [
+    {code:"POL101", title:"Introduction to Political Science"},
+    {code:"POL102", title:"Nigerian Politics I"},
+    {code:"POL103", title:"Political Theory I"},
+    {code:"POL104", title:"Comparative Politics I"},
+    {code:"SOC101", title:"Introduction to Sociology"},
+    {code:"HIS101", title:"Nigerian History I"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Sociology": [
+    {code:"SOC101", title:"Introduction to Sociology"},
+    {code:"SOC102", title:"Social Institutions"},
+    {code:"SOC103", title:"Criminology I"},
+    {code:"SOC104", title:"Rural Sociology"},
+    {code:"PSY101", title:"Introduction to Psychology"},
+    {code:"POL101", title:"Introduction to Political Science"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "History": [
+    {code:"HIS101", title:"Nigerian History I"},
+    {code:"HIS102", title:"African History I"},
+    {code:"HIS103", title:"World History I"},
+    {code:"ENG101", title:"Use of English"},
+    {code:"POL101", title:"Introduction to Political Science"},
+    {code:"SOC101", title:"Introduction to Sociology"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Education": [
+    {code:"EDU101", title:"Foundations of Education"},
+    {code:"EDU102", title:"Educational Psychology"},
+    {code:"EDU103", title:"Philosophy of Education"},
+    {code:"EDU104", title:"Sociology of Education"},
+    {code:"EDU105", title:"Curriculum Studies"},
+    {code:"EDU106", title:"Instructional Technology"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Architecture": [
+    {code:"ARC101", title:"Introduction to Architecture"},
+    {code:"ARC102", title:"Architectural Graphics"},
+    {code:"ARC103", title:"Architectural Design Studio I"},
+    {code:"ART101", title:"Basic Design"},
+    {code:"MTH101", title:"General Mathematics I"},
+    {code:"PHY101", title:"Mechanics"},
+    {code:"GST111", title:"Use of English I"},
+    {code:"GST112", title:"Philosophy & Logic"}
+  ],
+  "Engineering": [
+    {code:"ENG101", title:"Introduction to Engineering"},
+    {code:"ENG102", title:"Engineering Drawing I"},
+    {code:"ENG103", title:"Strength of Materials I"},
+    {code:"ENG104", title:"Fluid Mechanics I"},
+    {code:"MTH101", title:"General Mathematics I"},
+    {code:"MTH102", title:"Calculus I"},
+    {code:"PHY101", title:"Mechanics"},
+    {code:"GST111", title:"Use of English I"}
+  ]
+};
+
+/* =========================
+   Storage helpers
+   ========================= */
+const LS_KEY = "students_v2";
+const CURRENT_STUDENT = "current_student_reg";
+
+function getStudents(){ return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); }
+function saveStudents(arr){ localStorage.setItem(LS_KEY, JSON.stringify(arr)); }
+
+/* =========================
+   UI helpers
+   ========================= */
+function showSection(id){
+  document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+function toast(msg){ alert(msg); }
+
+/* =========================
+   Init: populate department dropdown
+   ========================= */
+(function initDepartments(){
+  const sel = document.getElementById("reg_department");
+  sel.innerHTML = `<option value="">-- Select Department --</option>` + Object.keys(DEPARTMENTS)
+    .map(d => `<option value="${d}">${d}</option>`).join("");
+})();
+
+/* =========================
+   Registration
+   ========================= */
+document.getElementById("registerForm").addEventListener("submit", (e)=>{
+  e.preventDefault();
+  const students = getStudents();
+
+  const regNo = generateReg(students.length);
+  const dept = document.getElementById("reg_department").value;
+  if(!dept){ toast("Please select a department."); return; }
+
+  const student = {
+    regNumber: regNo,
+    fullname: document.getElementById("reg_fullname").value.trim(),
+    email: document.getElementById("reg_email").value.trim(),
+    phone: document.getElementById("reg_phone").value.trim(),
+    dob: document.getElementById("reg_dob").value,
+    lga: document.getElementById("reg_lga").value.trim(),
+    state: document.getElementById("reg_state").value.trim(),
+    address: document.getElementById("reg_address").value.trim(),
+    parent: document.getElementById("reg_parent").value.trim(),
+    department: dept,
+    password: document.getElementById("reg_password").value,
+    status: "Pending",          // registration status
+    courseStatus: "Pending",    // courses approval status (approved together)
+    courses: DEPARTMENTS[dept]  // assigned automatically
+  };
+
+  students.push(student);
+  saveStudents(students);
+
+  toast(`Registered! Your Reg Number is: ${regNo}`);
+  showSection("loginSection");
+});
+
+function generateReg(idx){
+  const year = new Date().getFullYear();
+  const num = (idx + 1).toString().padStart(3, "0");
+  return `REG${year}-${num}`;
+}
+
+/* =========================
+   Student Login & Dashboard
+   ========================= */
+document.getElementById("loginForm").addEventListener("submit", (e)=>{
+  e.preventDefault();
+  const reg = document.getElementById("log_regno").value.trim();
+  const pass = document.getElementById("log_pass").value;
+
+  const students = getStudents();
+  const s = students.find(x => x.regNumber === reg && x.password === pass);
+  if(!s){ toast("Invalid registration number or password."); return; }
+
+  localStorage.setItem(CURRENT_STUDENT, s.regNumber);
+  loadStudentDashboard();
+});
+
+function loadStudentDashboard(){
+  showSection("studentSection");
+  const reg = localStorage.getItem(CURRENT_STUDENT);
+  const students = getStudents();
+  const s = students.find(x => x.regNumber === reg);
+  if(!s){ toast("Session expired. Please login again."); showSection("loginSection"); return; }
+
+  // Summary/Bio
+  const summary = document.getElementById("studentSummary");
+  summary.innerHTML = `
+    <div class="card">
+      <h3>Bio Data</h3>
+      <p><b>Name:</b> ${s.fullname}</p>
+      <p><b>Reg No:</b> ${s.regNumber}</p>
+      <p><b>Email:</b> ${s.email}</p>
+      <p><b>Phone:</b> ${s.phone}</p>
+    </div>
+    <div class="card">
+      <h3>Details</h3>
+      <p><b>DOB:</b> ${s.dob}</p>
+      <p><b>LGA / State:</b> ${s.lga} / ${s.state}</p>
+      <p><b>Address:</b> ${s.address}</p>
+      <p><b>Parent/Guardian:</b> ${s.parent}</p>
+    </div>
+    <div class="card">
+      <h3>Programme</h3>
+      <p><b>Department:</b> ${s.department}</p>
+      <p><b>Registration:</b> <span class="pill ${s.status==='Approved'?'approved':'pending'}">${s.status}</span></p>
+      <p><b>Courses:</b> <span class="pill ${s.courseStatus==='Approved'?'approved':'pending'}">${s.courseStatus}</span></p>
+    </div>
+  `;
+
+  // Courses Table
+  const courseDiv = document.getElementById("studentCourses");
+  courseDiv.innerHTML = buildCourseTable(s.courses);
+
+  // Print button enabled only if approved
+  const printBtn = document.getElementById("studentPrintBtn");
+  printBtn.disabled = !(s.status === "Approved" && s.courseStatus === "Approved");
+}
+
+function buildCourseTable(courses){
+  return `
+    <table>
+      <thead>
+        <tr><th style="width:140px">Course Code</th><th>Course Title</th></tr>
+      </thead>
+      <tbody>
+        ${courses.map(c => `<tr><td>${c.code}</td><td>${c.title}</td></tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function studentLogout(){
+  localStorage.removeItem(CURRENT_STUDENT);
+  showSection("loginSection");
+}
+
+/* =========================
+   Admin Login & Dashboard
+   ========================= */
+const ADMIN_ID="admin";
+const ADMIN_PASS="12345";
+
+document.getElementById("adminLoginForm").addEventListener("submit",(e)=>{
+  e.preventDefault();
+  const id = document.getElementById("admin_id").value.trim();
+  const pw = document.getElementById("admin_pass").value;
+  if(id===ADMIN_ID && pw===ADMIN_PASS){
+    showSection("adminSection");
+    loadAdminList();
+  }else{
+    toast("Invalid admin credentials.");
+  }
+});
+
+function adminLogout(){
+  showSection("adminLoginSection");
+}
+
+function loadAdminList(){
+  const students = getStudents();
+  const list = document.getElementById("adminList");
+  if(students.length===0){
+    list.innerHTML = `<div class="card"><p class="muted">No registered students yet.</p></div>`;
+    return;
+  }
+  list.innerHTML = students.map(s => `
+    <div class="card">
+      <h3 style="margin-bottom:6px">${s.fullname} &middot; <span class="muted">${s.regNumber}</span></h3>
+      <p class="muted" style="margin-top:0">${s.department}</p>
+      <div class="grid grid-2" style="margin-top:8px">
+        <div>
+          <p><b>Email:</b> ${s.email}</p>
+          <p><b>Phone:</b> ${s.phone}</p>
+          <p><b>DOB:</b> ${s.dob}</p>
+          <p><b>LGA / State:</b> ${s.lga} / ${s.state}</p>
+        </div>
+        <div>
+          <p><b>Address:</b> ${s.address}</p>
+          <p><b>Parent/Guardian:</b> ${s.parent}</p>
+          <p><b>Registration:</b> <span class="pill ${s.status==='Approved'?'approved':'pending'}">${s.status}</span></p>
+          <p><b>Courses:</b> <span class="pill ${s.courseStatus==='Approved'?'approved':'pending'}">${s.courseStatus}</span></p>
+        </div>
+      </div>
+      <div style="margin-top:10px">${buildCourseTable(s.courses)}</div>
+      <div class="row-actions">
+        <button class="btn success" onclick="approveAll('${s.regNumber}')">Approve (Reg + Courses)</button>
+        <button class="btn warn" onclick="rejectAll('${s.regNumber}')">Reject</button>
+        <button class="btn secondary" onclick="printSingle('${s.regNumber}')">Print This Student</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function approveAll(reg){
+  const students = getStudents();
+  const s = students.find(x=>x.regNumber===reg);
+  if(!s) return;
+  s.status="Approved";
+  s.courseStatus="Approved";
+  saveStudents(students);
+  loadAdminList();
+
+  // If student currently logged in, refresh their dashboard status too
+  if(localStorage.getItem(CURRENT_STUDENT)===reg){ loadStudentDashboard(); }
+}
+
+function rejectAll(reg){
+  const students = getStudents();
+  const s = students.find(x=>x.regNumber===reg);
+  if(!s) return;
+  s.status="Pending";
+  s.courseStatus="Pending";
+  saveStudents(students);
+  loadAdminList();
+  if(localStorage.getItem(CURRENT_STUDENT)===reg){ loadStudentDashboard(); }
+}
+
+/* =========================
+   Printing
+   ========================= */
+function printStudentSlip(){
+  const reg = localStorage.getItem(CURRENT_STUDENT);
+  const s = getStudents().find(x=>x.regNumber===reg);
+  if(!(s && s.status==="Approved" && s.courseStatus==="Approved")){
+    toast("Approval required before printing.");
+    return;
+  }
+  const html = buildPrintHTML(s);
+  openPrintWindow(html);
+}
+
+function printSingle(reg){
+  const s = getStudents().find(x=>x.regNumber===reg);
+  const html = buildPrintHTML(s);
+  openPrintWindow(html);
+}
+
+function printAdminList(){
+  const students = getStudents();
+  const html = `
+    <div class="print-page">
+      <div class="print-header">
+        <h2 style="margin:0">All Students (Summary)</h2>
+        <p class="print-meta">Printed on ${new Date().toLocaleString()}</p>
+      </div>
+      ${students.map(s => `
+        <div style="margin:10px 0; page-break-inside:avoid">
+          <h3 style="margin:0">${s.fullname} <span style="color:#555;font-weight:normal">(${s.regNumber})</span></h3>
+          <p style="margin:2px 0 6px 0">${s.department} &middot; Reg: ${s.status} &middot; Courses: ${s.courseStatus}</p>
+          ${buildCourseTable(s.courses)}
+        </div>
+      `).join("")}
+    </div>`;
+  openPrintWindow(html);
+}
+
+function buildPrintHTML(s){
+  return `
+  <div class="print-page">
+    <div class="print-header">
+      <h2 style="margin:0">Registration Slip</h2>
+      <p class="print-meta">Generated: ${new Date().toLocaleString()}</p>
+    </div>
+    <table style="width:100%; border-collapse:collapse; margin-bottom:10px" border="1">
+      <tr><th style="width:30%">Full Name</th><td>${s.fullname}</td></tr>
+      <tr><th>Registration Number</th><td>${s.regNumber}</td></tr>
+      <tr><th>Department</th><td>${s.department}</td></tr>
+      <tr><th>Email</th><td>${s.email}</td></tr>
+      <tr><th>Phone</th><td>${s.phone}</td></tr>
+      <tr><th>Date of Birth</th><td>${s.dob}</td></tr>
+      <tr><th>LGA / State</th><td>${s.lga} / ${s.state}</td></tr>
+      <tr><th>Home Address</th><td>${s.address}</td></tr>
+      <tr><th>Parent/Guardian</th><td>${s.parent}</td></tr>
+      <tr><th>Registration Status</th><td>${s.status}</td></tr>
+      <tr><th>Course Status</th><td>${s.courseStatus}</td></tr>
+    </table>
+    <h3 style="margin:8px 0 4px">Assigned Courses</h3>
+    ${buildCourseTable(s.courses)}
+  </div>`;
+}
+
+function openPrintWindow(innerHTML){
+  const w = window.open("", "_blank");
+  w.document.write(`
+    <html>
+      <head>
+        <title>Print</title>
+        <style>
+          body{font-family:Arial,Helvetica,sans-serif; padding:16px}
+          .print-header{border-bottom:2px solid #000; margin-bottom:8px; padding-bottom:8px}
+          table{width:100%; border-collapse:collapse; font-size:14px}
+          th,td{border:1px solid #000; padding:8px; text-align:left}
+          h2,h3{margin:0 0 8px}
+        </style>
+      </head>
+      <body>${innerHTML}</body>
+    </html>
+  `);
+  w.document.close();
+  w.focus();
+  w.print();
+  w.close();
+}
+
+/* =========================
+   Start on Register section
+   ========================= */
+showSection("registerSection");
+</script>
+</body>
+</html>
